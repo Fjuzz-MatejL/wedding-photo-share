@@ -1,0 +1,278 @@
+'use client';
+
+import { useState, useEffect, useRef } from 'react';
+import { ChevronLeft, ChevronRight, X, Heart, MessageCircle, Download, Trash2 } from 'lucide-react';
+import type { Photo, Comment } from '@/lib/supabase';
+
+interface PhotoCarouselProps {
+  photos: Photo[];
+  initialIndex: number;
+  comments: { [key: string]: Comment[] };
+  reactions: { [key: string]: boolean };
+  guestName: string;
+  guestIdentifier: string;
+  onClose: () => void;
+  onReactionToggle: (photoId: string) => void;
+  onCommentAdd: (photoId: string, name: string, text: string) => void;
+  onPhotoDelete?: (photoId: string) => void;
+}
+
+export function PhotoCarousel({
+  photos,
+  initialIndex,
+  comments,
+  reactions,
+  guestName,
+  guestIdentifier,
+  onClose,
+  onReactionToggle,
+  onCommentAdd,
+  onPhotoDelete
+}: PhotoCarouselProps) {
+  const [currentIndex, setCurrentIndex] = useState(initialIndex);
+  const [commentText, setCommentText] = useState('');
+  const [commentName, setCommentName] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
+  const commentsEndRef = useRef<HTMLDivElement>(null);
+
+  const currentPhoto = photos[currentIndex];
+  const photoComments = comments[currentPhoto?.id] || [];
+  const hasReacted = reactions[currentPhoto?.id] || false;
+  const reactionCount = currentPhoto?.reactions_count || 0;
+  const isOwnPhoto = currentPhoto?.guest_name === guestName || 
+    (currentPhoto?.guest_name === null && currentPhoto?.guest_identifier === guestIdentifier);
+
+  // Handle keyboard navigation
+  useEffect(() => {
+    const handleKeyPress = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') handlePrevious();
+      if (e.key === 'ArrowRight') handleNext();
+      if (e.key === 'Escape') onClose();
+    };
+
+    window.addEventListener('keydown', handleKeyPress);
+    return () => window.removeEventListener('keydown', handleKeyPress);
+  }, [currentIndex]);
+
+  // Auto-scroll comments to bottom
+  useEffect(() => {
+    commentsEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [photoComments]);
+
+  const handleNext = () => {
+    setCurrentIndex((prev) => (prev + 1) % photos.length);
+  };
+
+  const handlePrevious = () => {
+    setCurrentIndex((prev) => (prev - 1 + photos.length) % photos.length);
+  };
+
+  const handleAddComment = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (commentText.trim() && currentPhoto) {
+      onCommentAdd(currentPhoto.id, commentName || 'Guest', commentText.trim());
+      setCommentText('');
+      setCommentName('');
+    }
+  };
+
+  const handleDownload = async () => {
+    if (!currentPhoto) return;
+    try {
+      const response = await fetch(currentPhoto.url);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `wedding-photo-${currentPhoto.id.substring(0, 8)}.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (error) {
+      console.error('[v0] Download error:', error);
+      alert('Failed to download photo');
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!currentPhoto || !window.confirm('Are you sure you want to delete this photo?')) {
+      return;
+    }
+
+    setIsDeleting(true);
+    try {
+      const response = await fetch('/api/photos/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          photoId: currentPhoto.id,
+          guestIdentifier,
+          guestName
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to delete');
+      }
+
+      onPhotoDelete?.(currentPhoto.id);
+      onClose();
+    } catch (error) {
+      console.error('[v0] Delete error:', error);
+      alert('Failed to delete photo');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  if (!currentPhoto) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black/95 z-50 flex items-center justify-center">
+      {/* Close button */}
+      <button
+        onClick={onClose}
+        className="absolute top-4 right-4 p-2 text-white hover:bg-white/10 rounded-lg transition-colors z-10"
+      >
+        <X className="w-6 h-6" />
+      </button>
+
+      <div className="flex h-full w-full flex-col md:flex-row">
+        {/* Main image area */}
+        <div className="flex-1 flex flex-col items-center justify-center p-4 md:p-8">
+          {/* Photo */}
+          <div className="relative w-full h-full max-w-4xl max-h-screen flex items-center justify-center">
+            <img
+              src={currentPhoto.url}
+              alt="Full size photo"
+              className="max-w-full max-h-full object-contain rounded-lg"
+            />
+
+            {/* Navigation arrows */}
+            {photos.length > 1 && (
+              <>
+                <button
+                  onClick={handlePrevious}
+                  className="absolute left-2 md:left-4 p-2 text-white hover:bg-white/10 rounded-lg transition-colors"
+                  title="Previous photo (← arrow key)"
+                >
+                  <ChevronLeft className="w-8 h-8" />
+                </button>
+                <button
+                  onClick={handleNext}
+                  className="absolute right-2 md:right-4 p-2 text-white hover:bg-white/10 rounded-lg transition-colors"
+                  title="Next photo (→ arrow key)"
+                >
+                  <ChevronRight className="w-8 h-8" />
+                </button>
+
+                {/* Photo counter */}
+                <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black/50 px-4 py-2 rounded-full text-white text-sm">
+                  {currentIndex + 1} / {photos.length}
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Guest info and action buttons */}
+          <div className="w-full max-w-4xl mt-4 flex items-center justify-between">
+            <div>
+              {currentPhoto.guest_name && (
+                <p className="text-sm text-white/80">Shared by {currentPhoto.guest_name}</p>
+              )}
+            </div>
+
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => onReactionToggle(currentPhoto.id)}
+                className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
+                  hasReacted
+                    ? 'bg-primary/20 text-primary'
+                    : 'bg-white/10 text-white hover:bg-white/20'
+                }`}
+              >
+                <Heart className={`w-5 h-5 ${hasReacted ? 'fill-current' : ''}`} />
+                <span className="text-sm">{reactionCount}</span>
+              </button>
+
+              <button
+                onClick={handleDownload}
+                className="p-2 bg-white/10 text-white hover:bg-white/20 rounded-lg transition-colors"
+                title="Download photo"
+              >
+                <Download className="w-5 h-5" />
+              </button>
+
+              {isOwnPhoto && (
+                <button
+                  onClick={handleDelete}
+                  disabled={isDeleting}
+                  className="p-2 bg-red-500/20 text-red-400 hover:bg-red-500/30 rounded-lg transition-colors disabled:opacity-50"
+                  title="Delete photo"
+                >
+                  <Trash2 className="w-5 h-5" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Comments sidebar */}
+        <div className="w-full md:w-96 bg-black/50 border-l border-white/10 flex flex-col h-96 md:h-full">
+          {/* Comments header */}
+          <div className="p-4 border-b border-white/10">
+            <div className="flex items-center gap-2 text-white">
+              <MessageCircle className="w-5 h-5" />
+              <h3 className="font-medium">{photoComments.length} Comments</h3>
+            </div>
+          </div>
+
+          {/* Comments list */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-3">
+            {photoComments.length === 0 ? (
+              <p className="text-white/50 text-sm text-center py-4">No comments yet</p>
+            ) : (
+              photoComments.map(comment => (
+                <div key={comment.id} className="bg-white/5 rounded p-3">
+                  <p className="text-xs font-medium text-white">
+                    {comment.guest_name || 'Guest'}
+                  </p>
+                  <p className="text-xs text-white/80 mt-1">
+                    {comment.text}
+                  </p>
+                </div>
+              ))
+            )}
+            <div ref={commentsEndRef} />
+          </div>
+
+          {/* Add comment form */}
+          <form onSubmit={handleAddComment} className="p-4 border-t border-white/10 space-y-2">
+            <input
+              type="text"
+              placeholder="Your name"
+              value={commentName}
+              onChange={(e) => setCommentName(e.target.value)}
+              className="w-full px-3 py-2 text-sm bg-white/10 border border-white/20 rounded text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-primary"
+            />
+            <textarea
+              placeholder="Add a comment..."
+              value={commentText}
+              onChange={(e) => setCommentText(e.target.value)}
+              className="w-full px-3 py-2 text-sm bg-white/10 border border-white/20 rounded text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+              rows={2}
+            />
+            <button
+              type="submit"
+              disabled={!commentText.trim()}
+              className="w-full px-3 py-2 text-sm bg-primary text-primary-foreground font-medium rounded hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              Post
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,222 @@
+'use client';
+
+import { useState, useRef, useEffect } from 'react';
+import { Heart, MessageCircle, Download, Trash2 } from 'lucide-react';
+import type { Photo, Comment } from '@/lib/supabase';
+
+interface PhotoCardProps {
+  photo: Photo & { reactions_count?: number; comments_count?: number };
+  reactions: { [key: string]: boolean };
+  comments: Comment[];
+  onReactionToggle: (photoId: string) => void;
+  onCommentAdd: (photoId: string, name: string, text: string) => void;
+  onPhotoDelete?: (photoId: string) => void;
+  onPhotoClick?: (photo: Photo) => void;
+  guestIdentifier: string;
+  guestName?: string;
+  isOwnPhoto?: boolean;
+}
+
+export function PhotoCard({
+  photo,
+  reactions,
+  comments,
+  onReactionToggle,
+  onCommentAdd,
+  onPhotoDelete,
+  onPhotoClick,
+  guestIdentifier,
+  guestName: parentGuestName = '',
+  isOwnPhoto = false
+}: PhotoCardProps) {
+  const [showComments, setShowComments] = useState(false);
+  const [commentText, setCommentText] = useState('');
+  const [commentName, setCommentName] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (showComments && textareaRef.current) {
+      textareaRef.current.focus();
+    }
+  }, [showComments]);
+
+  const hasReacted = reactions[photo.id] || false;
+  const reactionCount = photo.reactions_count || 0;
+
+  const handleAddComment = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (commentText.trim()) {
+      onCommentAdd(photo.id, commentName || 'Guest', commentText.trim());
+      setCommentText('');
+      setCommentName('');
+    }
+  };
+
+  const handleDownload = async () => {
+    try {
+      const response = await fetch(photo.url);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `wedding-photo-${photo.id.substring(0, 8)}.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (error) {
+      console.error('[v0] Download error:', error);
+      alert('Failed to download photo');
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!window.confirm('Are you sure you want to delete this photo?')) {
+      return;
+    }
+
+    setIsDeleting(true);
+    try {
+      const response = await fetch('/api/photos/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          photoId: photo.id,
+          guestIdentifier,
+          guestName: parentGuestName || photo.guest_name
+        })
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to delete');
+      }
+
+      onPhotoDelete?.(photo.id);
+    } catch (error) {
+      console.error('[v0] Delete error:', error);
+      alert('Failed to delete photo. You can only delete your own photos.');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  return (
+    <div className="bg-card rounded-lg overflow-hidden shadow-sm border border-border">
+      {/* Image */}
+      <button
+        onClick={() => onPhotoClick?.(photo)}
+        className="aspect-square bg-muted overflow-hidden w-full cursor-pointer hover:opacity-90 transition-opacity"
+      >
+        <img
+          src={photo.url}
+          alt="Wedding photo"
+          className="w-full h-full object-cover"
+        />
+      </button>
+
+      {/* Actions */}
+      <div className="p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2 pt-2 border-t border-border">
+          <div className="flex items-center gap-1 flex-1">
+            <button
+              onClick={() => onReactionToggle(photo.id)}
+              className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
+                hasReacted
+                  ? 'bg-primary/10 text-primary'
+                  : 'text-muted-foreground hover:bg-muted'
+              }`}
+            >
+              <Heart className={`w-5 h-5 ${hasReacted ? 'fill-current' : ''}`} />
+              <span className="text-sm font-medium">{reactionCount}</span>
+            </button>
+
+            <button
+              onClick={() => setShowComments(!showComments)}
+              className="flex items-center gap-2 px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted transition-colors"
+            >
+              <MessageCircle className="w-5 h-5" />
+              <span className="text-sm font-medium">{comments.length}</span>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1">
+            <button
+              onClick={handleDownload}
+              title="Download photo"
+              className="p-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            >
+              <Download className="w-5 h-5" />
+            </button>
+
+            {isOwnPhoto && (
+              <button
+                onClick={handleDelete}
+                disabled={isDeleting}
+                title="Delete photo"
+                className="p-2 rounded-lg text-muted-foreground hover:bg-red-500/10 hover:text-red-600 transition-colors disabled:opacity-50"
+              >
+                <Trash2 className="w-5 h-5" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Guest info */}
+        {photo.guest_name && (
+          <p className="text-xs text-muted-foreground">
+            Shared by {photo.guest_name}
+          </p>
+        )}
+
+        {/* Comments Section */}
+        {showComments && (
+          <div className="space-y-3 pt-2 border-t border-border">
+            {/* Comment List */}
+            {comments.length > 0 && (
+              <div className="space-y-2 max-h-48 overflow-y-auto">
+                {comments.map(comment => (
+                  <div key={comment.id} className="bg-muted/50 rounded p-2">
+                    <p className="text-xs font-medium text-foreground">
+                      {comment.guest_name || 'Guest'}
+                    </p>
+                    <p className="text-xs text-foreground/80 mt-1">
+                      {comment.text}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Add Comment Form */}
+            <form onSubmit={handleAddComment} className="space-y-2">
+              <input
+                type="text"
+                placeholder="Your name (optional)"
+                value={commentName}
+                onChange={(e) => setCommentName(e.target.value)}
+                className="w-full px-3 py-2 text-sm bg-muted border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+              <textarea
+                ref={textareaRef}
+                placeholder="Add a comment..."
+                value={commentText}
+                onChange={(e) => setCommentText(e.target.value)}
+                className="w-full px-3 py-2 text-sm bg-muted border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+                rows={2}
+              />
+              <button
+                type="submit"
+                disabled={!commentText.trim()}
+                className="w-full px-3 py-2 text-sm bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                Post Comment
+              </button>
+            </form>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
