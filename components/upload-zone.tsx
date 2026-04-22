@@ -43,7 +43,7 @@ export function UploadZone({ onFilesSelected, disabled = false }: UploadZoneProp
           ref={inputRef}
           type="file"
           multiple
-          accept="image/*"
+          accept="image/*,video/*"
           onChange={handleFileChange}
           className="hidden"
           disabled={disabled}

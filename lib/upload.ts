@@ -28,6 +28,12 @@ export const uploadRouter = s3.createRouter({
     .maxFileSize("100MB")
     .maxFiles(5)
     .accept(["video/mp4", "video/quicktime", "video/webm"]),
+
+  media: s3
+    .file()
+    .maxFileSize("100MB")
+    .maxFiles(20)
+    .accept(["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/quicktime", "video/webm"]),
 });
 
 export type AppUploadRouter = typeof uploadRouter;

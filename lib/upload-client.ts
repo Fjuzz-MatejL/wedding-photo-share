@@ -6,9 +6,9 @@ export const upload = createUploadClient<AppUploadRouter>({
 });
 
 export function usePhotoUpload() {
-  return upload.photo();
+  return upload.media();
 }
 
 export function useVideoUpload() {
-  return upload.video();
+  return upload.media();
 }
