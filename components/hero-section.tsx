@@ -24,6 +24,10 @@ export function HeroSection({
         <p className="text-foreground/80 leading-relaxed max-w-xl mx-auto">
           Capture and share your favorite moments from our special day. Upload
           your photos and celebrate with us.
+          <br />
+          <br />
+          Cattura e condividi i tuoi momenti più belli di questo giorno
+          speciale. Carica le tue foto e festeggia con noi.
         </p>
       </div>
     </section>

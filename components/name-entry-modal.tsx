@@ -1,14 +1,13 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { HeroSection } from './hero-section';
+import { useState } from "react";
 
 interface NameEntryModalProps {
   onNameSubmit: (name: string) => void;
 }
 
 export function NameEntryModal({ onNameSubmit }: NameEntryModalProps) {
-  const [name, setName] = useState('');
+  const [name, setName] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -29,13 +28,15 @@ export function NameEntryModal({ onNameSubmit }: NameEntryModalProps) {
             </h2>
             <p className="text-muted-foreground">
               What's your name?
+              <br />
+              Qual'e' il tuo nome?
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <input
               type="text"
-              placeholder="Enter your name"
+              placeholder="Nome/Name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="w-full px-4 py-3 bg-card border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-foreground placeholder-muted-foreground text-center text-lg"
@@ -47,12 +48,14 @@ export function NameEntryModal({ onNameSubmit }: NameEntryModalProps) {
               disabled={!name.trim() || isSubmitting}
               className="w-full py-3 bg-primary text-primary-foreground font-semibold rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              {isSubmitting ? 'Continuing...' : 'Continue to Gallery'}
+              {isSubmitting ? "Continuing..." : "Continua/Continue"}
             </button>
           </form>
 
           <p className="text-xs text-muted-foreground text-center">
             Your name will be associated with photos you upload
+            <br />
+            Il tuo nome sara' associato con le foto con le foto che carichi.
           </p>
         </div>
       </div>
