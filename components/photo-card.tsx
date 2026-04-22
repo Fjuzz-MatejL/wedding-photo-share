@@ -1,10 +1,12 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { Heart, MessageCircle, Download, Trash2, Clock } from 'lucide-react';
+import { Heart, MessageCircle, Download, Trash2, Clock, Play } from 'lucide-react';
 import type { Photo, Comment } from '@/lib/supabase';
+import { getMediaType } from '@/lib/supabase';
 import { formatDistanceToNow } from 'date-fns';
 import { useTranslation } from '@/hooks/useTranslation';
+import { VideoThumbnail } from './video-thumbnail';
 
 interface PhotoCardProps {
   photo: Photo & { reactions_count?: number; comments_count?: number };
@@ -105,18 +107,31 @@ export function PhotoCard({
     }
   };
 
+  const mediaType = getMediaType(photo.url);
+
   return (
     <div className="bg-card rounded-lg overflow-hidden shadow-sm border border-border">
-      {/* Image */}
+      {/* Image/Video */}
       <button
         onClick={() => onPhotoClick?.(photo)}
-        className="aspect-square bg-muted overflow-hidden w-full cursor-pointer hover:opacity-90 transition-opacity"
+        className="aspect-square bg-muted overflow-hidden w-full cursor-pointer hover:opacity-90 transition-opacity relative"
       >
-        <img
-          src={photo.url}
-          alt="Wedding photo"
-          className="w-full h-full object-cover"
-        />
+        {mediaType === 'video' ? (
+          <>
+            <VideoThumbnail src={photo.url} className="w-full h-full" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-full bg-black/50 flex items-center justify-center">
+                <Play className="w-6 h-6 text-white ml-1" />
+              </div>
+            </div>
+          </>
+        ) : (
+          <img
+            src={photo.url}
+            alt="Wedding photo"
+            className="w-full h-full object-cover"
+          />
+        )}
       </button>
 
       {/* Actions */}

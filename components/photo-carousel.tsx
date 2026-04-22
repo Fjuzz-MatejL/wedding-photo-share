@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { ChevronLeft, ChevronRight, X, Heart, MessageCircle, Download, Trash2, Clock } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X, Heart, MessageCircle, Download, Trash2, Clock, Play, Pause } from 'lucide-react';
 import type { Photo, Comment } from '@/lib/supabase';
+import { getMediaType } from '@/lib/supabase';
 import { formatDistanceToNow } from 'date-fns';
 import { useTranslation } from '@/hooks/useTranslation';
 
@@ -36,9 +37,12 @@ export function PhotoCarousel({
   const [commentText, setCommentText] = useState('');
   const [commentName, setCommentName] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
   const commentsEndRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   const currentPhoto = photos[currentIndex];
+  const currentMediaType = currentPhoto ? getMediaType(currentPhoto.url) : 'image';
   const photoComments = comments[currentPhoto?.id] || [];
   const hasReacted = reactions[currentPhoto?.id] || false;
   const reactionCount = currentPhoto?.reactions_count || 0;
@@ -144,13 +148,39 @@ export function PhotoCarousel({
       <div className="flex h-full w-full flex-col md:flex-row">
         {/* Main image area */}
         <div className="flex-1 flex flex-col items-center justify-center p-4 md:p-8">
-          {/* Photo */}
+          {/* Photo or Video */}
           <div className="relative w-full h-full max-w-4xl max-h-screen flex items-center justify-center">
-            <img
-              src={currentPhoto.url}
-              alt="Full size photo"
-              className="max-w-full max-h-full object-contain rounded-lg"
-            />
+            {currentMediaType === 'video' ? (
+              <video
+                ref={videoRef}
+                src={currentPhoto.url}
+                controls
+                autoPlay={isPlaying}
+                className="max-w-full max-h-full object-contain rounded-lg"
+                onEnded={() => setIsPlaying(false)}
+              />
+            ) : (
+              <img
+                src={currentPhoto.url}
+                alt="Full size photo"
+                className="max-w-full max-h-full object-contain rounded-lg"
+              />
+            )}
+
+            {/* Video play button overlay */}
+            {currentMediaType === 'video' && !isPlaying && (
+              <button
+                onClick={() => {
+                  setIsPlaying(true);
+                  videoRef.current?.play();
+                }}
+                className="absolute inset-0 flex items-center justify-center bg-black/30 hover:bg-black/40 transition-colors"
+              >
+                <div className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                  <Play className="w-10 h-10 text-white ml-1" />
+                </div>
+              </button>
+            )}
 
             {/* Navigation arrows */}
             {photos.length > 1 && (
@@ -209,7 +239,7 @@ export function PhotoCarousel({
               <button
                 onClick={handleDownload}
                 className="p-2 bg-white/10 text-white hover:bg-white/20 rounded-lg transition-colors"
-                title="Download photo"
+                title={currentMediaType === 'video' ? 'Download video' : 'Download photo'}
               >
                 <Download className="w-5 h-5" />
               </button>

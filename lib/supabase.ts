@@ -15,7 +15,15 @@ export type Photo = {
   upload_count: number;
   reactions_count?: number;
   comments_count?: number;
+  media_type?: 'image' | 'video';
 };
+
+// Helper to detect media type from URL
+export function getMediaType(url: string): 'image' | 'video' {
+  const videoExtensions = ['.mp4', '.mov', '.webm', '.avi'];
+  const ext = url.toLowerCase().split('?')[0];
+  return videoExtensions.some(e => ext.endsWith(e)) ? 'video' : 'image';
+}
 
 export type Reaction = {
   id: string;
