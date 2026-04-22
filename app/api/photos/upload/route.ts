@@ -1,96 +1,72 @@
-import { createClient } from '@supabase/supabase-js';
-import { NextRequest, NextResponse } from 'next/server';
+import { createClient } from "@supabase/supabase-js";
+import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { NextRequest, NextResponse } from "next/server";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 
 const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-// Initialize storage bucket if needed
-async function ensurePhotoBucket() {
-  try {
-    const { data: buckets } = await supabase.storage.listBuckets();
-    
-    const photoBucketExists = buckets?.some(b => b.name === 'photos');
+const r2Client = new S3Client({
+  region: "auto",
+  endpoint: `https://${process.env.CLOUDFLARE_R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+  credentials: {
+    accessKeyId: process.env.CLOUDFLARE_R2_ACCESS_KEY_ID!,
+    secretAccessKey: process.env.CLOUDFLARE_R2_SECRET_ACCESS_KEY!,
+  },
+});
 
-    if (!photoBucketExists) {
-      await supabase.storage.createBucket('photos', {
-        public: true,
-        allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/jpg']
-      });
-      console.log('[v0] Created photos bucket');
-    }
-  } catch (error) {
-    console.error('[v0] Bucket initialization error:', error);
-  }
-}
+const BUCKET_NAME = "wedding-ettv";
 
 export async function POST(request: NextRequest) {
   try {
-    // Ensure bucket exists
-    await ensurePhotoBucket();
-
     const formData = await request.formData();
-    const files = formData.getAll('files') as File[];
-    const guestName = formData.get('guestName') as string;
-    const guestIdentifier = formData.get('guestIdentifier') as string;
+    const files = formData.getAll("files") as File[];
+    const guestName = formData.get("guestName") as string;
+    const guestIdentifier = formData.get("guestIdentifier") as string;
 
     if (!files || files.length === 0) {
-      return NextResponse.json(
-        { error: 'No files provided' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "No files provided" }, { status: 400 });
     }
 
     const uploadedPhotos = [];
 
     for (const file of files) {
-      // Validate file type
-      if (!file.type.startsWith('image/')) {
+      if (!file.type.startsWith("image/")) {
         continue;
       }
 
-      // Create unique filename
       const timestamp = Date.now();
       const random = Math.random().toString(36).substring(7);
-      const filename = `${timestamp}-${random}-${file.name}`;
-      const filepath = `uploads/${filename}`;
+      const filename = `${timestamp}-${random}-${file.name.replace(/[^a-zA-Z0-9.-]/g, "_")}`;
+      const key = `uploads/${filename}`;
 
-      // Convert File to Buffer for upload
       const buffer = await file.arrayBuffer();
 
-      // Upload to Supabase Storage
-      const { data: uploadData, error: uploadError } = await supabase.storage
-        .from('photos')
-        .upload(filepath, buffer, {
-          contentType: file.type,
-          upsert: false
-        });
+      await r2Client.send(
+        new PutObjectCommand({
+          Bucket: BUCKET_NAME,
+          Key: key,
+          Body: Buffer.from(buffer),
+          ContentType: file.type,
+        }),
+      );
 
-      if (uploadError) {
-        console.error('[v0] Upload error:', uploadError);
-        continue;
-      }
+      const publicUrl = `https://pub-f4a2a3d3561c40a5b6b70f1e3ebb2a64.r2.dev/${key}`;
 
-      // Get public URL
-      const { data: { publicUrl } } = supabase.storage
-        .from('photos')
-        .getPublicUrl(filepath);
-
-      // Insert photo record
       const { data: photoData, error: dbError } = await supabase
-        .from('photos')
+        .from("photos")
         .insert({
-          storage_path: filepath,
+          storage_path: key,
           url: publicUrl,
           guest_name: guestName || null,
-          guest_identifier: guestIdentifier || null
+          guest_identifier: guestIdentifier || null,
         })
         .select()
         .single();
 
       if (dbError) {
-        console.error('[v0] Database error:', dbError);
+        console.error("[v0] Database error:", dbError);
         continue;
       }
 
@@ -99,21 +75,18 @@ export async function POST(request: NextRequest) {
 
     if (uploadedPhotos.length === 0) {
       return NextResponse.json(
-        { error: 'No files were successfully uploaded' },
-        { status: 400 }
+        { error: "No files were successfully uploaded" },
+        { status: 400 },
       );
     }
 
     return NextResponse.json({
       success: true,
       photos: uploadedPhotos,
-      count: uploadedPhotos.length
+      count: uploadedPhotos.length,
     });
   } catch (error) {
-    console.error('[v0] Upload API error:', error);
-    return NextResponse.json(
-      { error: 'Upload failed' },
-      { status: 500 }
-    );
+    console.error("[v0] Upload API error:", error);
+    return NextResponse.json({ error: "Upload failed" }, { status: 500 });
   }
 }
