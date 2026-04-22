@@ -95,6 +95,7 @@ To run this SQL:
 ## Color Scheme
 
 The app uses a minimalist color palette with:
+
 - Clean whites and grays
 - Subtle primary accent color
 - High contrast for accessibility
@@ -105,24 +106,27 @@ The app uses a minimalist color palette with:
 To customize the wedding details, edit the values in `/app/page.tsx`:
 
 ```tsx
-<HeroSection 
-  coupleName="Sarah & Michael"  // Change couple names here
-  weddingDate="April 19, 2024"   // Change wedding date here
+<HeroSection
+  coupleName="Emanuele & Thivya" // Change couple names here
+  weddingDate="April 24, 2026" // Change wedding date here
 />
 ```
 
 ## Troubleshooting
 
 ### Photos not uploading
+
 - Check that the `photos` storage bucket exists in Supabase
 - Verify bucket permissions are set to public
 - Check browser console for error messages
 
 ### Comments/reactions not saving
+
 - Ensure database tables exist (see SQL setup above)
 - Check that RLS policies are enabled
 - Verify Supabase credentials in environment variables
 
 ### Images not displaying
+
 - Confirm the `photos` bucket is public
 - Check that storage path is correctly formatted in database

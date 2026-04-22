@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
 interface HeroSectionProps {
   coupleName?: string;
   weddingDate?: string;
 }
 
-export function HeroSection({ 
-  coupleName = "Sarah & Michael", 
-  weddingDate = "April 19, 2024" 
+export function HeroSection({
+  coupleName = "Emanuele & Thivya",
+  weddingDate = "April 24, 2026",
 }: HeroSectionProps) {
   return (
     <section className="w-full bg-gradient-to-b from-background to-background/95 px-4 py-12 sm:py-16 text-center">
@@ -22,7 +22,8 @@ export function HeroSection({
           {weddingDate}
         </p>
         <p className="text-foreground/80 leading-relaxed max-w-xl mx-auto">
-          Capture and share your favorite moments from our special day. Upload your photos and celebrate with us.
+          Capture and share your favorite moments from our special day. Upload
+          your photos and celebrate with us.
         </p>
       </div>
     </section>

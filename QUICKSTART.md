@@ -26,6 +26,7 @@ Then open your browser to **http://localhost:3000**
 ## What You'll See
 
 ### Upload Page (Home)
+
 - Beautiful "Share the Love" header
 - Large "Upload Photos" button
 - Preview grid for selected images
@@ -33,6 +34,7 @@ Then open your browser to **http://localhost:3000**
 - Success message when complete
 
 ### Gallery Page
+
 - All uploaded photos in a responsive grid
 - Heart button on each photo (1 click to like)
 - Comment section for each photo
@@ -41,26 +43,29 @@ Then open your browser to **http://localhost:3000**
 ## Customization
 
 ### Change Wedding Details
+
 Edit `/app/page.tsx` line 90:
 
 ```tsx
-<HeroSection 
-  coupleName="Sarah & Michael"  // Change names here
-  weddingDate="April 19, 2024"   // Change date here
+<HeroSection
+  coupleName="Emanuele & Thivya" // Change names here
+  weddingDate="April 24, 2026" // Change date here
 />
 ```
 
 ### Change Colors
+
 Edit `/styles/globals.css` (scroll to `:root {`):
 
 ```css
---primary: oklch(0.205 0 0);      /* Main color */
---background: oklch(1 0 0);       /* Background */
+--primary: oklch(0.205 0 0); /* Main color */
+--background: oklch(1 0 0); /* Background */
 ```
 
 ## Mobile Preview
 
 The app is fully mobile-responsive. Test it by:
+
 1. Opening DevTools (F12)
 2. Clicking the mobile icon in the top-left
 3. Or viewing on an actual mobile device
@@ -81,15 +86,18 @@ The app is fully mobile-responsive. Test it by:
 ## Troubleshooting
 
 ### Photos won't upload?
+
 - ✓ Verify you created the `photos` storage bucket in Supabase (Step 1 above)
 - ✓ Make sure the bucket is set to PUBLIC (not private)
 - ✓ Open DevTools (F12) and check the Console tab for errors
 
 ### Comments/reactions don't work?
+
 - ✓ Check that tables exist in Supabase (SQL Editor)
 - ✓ Verify RLS policies are enabled
 
 ### Images don't display in gallery?
+
 - ✓ Confirm the `photos` bucket is public
 - ✓ Check the URL format in the database (should be a valid Supabase URL)
 

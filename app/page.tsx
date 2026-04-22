@@ -1,21 +1,22 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { HeroSection } from '@/components/hero-section';
-import { NameEntryModal } from '@/components/name-entry-modal';
-import { GalleryView } from '@/components/gallery-view';
-import { FloatingUploadButton } from '@/components/floating-upload-button';
-import { UploadModal } from '@/components/upload-modal';
-import type { Photo, Comment } from '@/lib/supabase';
+import { useState, useEffect } from "react";
+import { HeroSection } from "@/components/hero-section";
+import { NameEntryModal } from "@/components/name-entry-modal";
+import { GalleryView } from "@/components/gallery-view";
+import { FloatingUploadButton } from "@/components/floating-upload-button";
+import { UploadModal } from "@/components/upload-modal";
+import type { Photo, Comment } from "@/lib/supabase";
 
 export default function Home() {
-  const [guestName, setGuestName] = useState('');
+  const [guestName, setGuestName] = useState("");
   const [guestIdentifier] = useState(() => {
-    let identifier = typeof window !== 'undefined' ? sessionStorage.getItem('guestId') : null;
+    let identifier =
+      typeof window !== "undefined" ? sessionStorage.getItem("guestId") : null;
     if (!identifier) {
       identifier = `guest-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-      if (typeof window !== 'undefined') {
-        sessionStorage.setItem('guestId', identifier);
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("guestId", identifier);
       }
     }
     return identifier;
@@ -31,20 +32,22 @@ export default function Home() {
   useEffect(() => {
     const fetchPhotos = async () => {
       try {
-        const response = await fetch('/api/photos');
+        const response = await fetch("/api/photos");
         const data = await response.json();
         setPhotos(data.photos || []);
 
         // Fetch comments for each photo
         const allComments: { [key: string]: Comment[] } = {};
         for (const photo of data.photos || []) {
-          const commentsResponse = await fetch(`/api/comments?photoId=${photo.id}`);
+          const commentsResponse = await fetch(
+            `/api/comments?photoId=${photo.id}`,
+          );
           const commentsData = await commentsResponse.json();
           allComments[photo.id] = commentsData.comments || [];
         }
         setComments(allComments);
       } catch (error) {
-        console.error('[v0] Error fetching photos:', error);
+        console.error("[v0] Error fetching photos:", error);
       } finally {
         setIsLoadingGallery(false);
       }
@@ -55,81 +58,85 @@ export default function Home() {
 
   const handleReactionToggle = async (photoId: string) => {
     try {
-      const response = await fetch('/api/reactions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/reactions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           photoId,
           guestIdentifier,
-          action: 'like'
-        })
+          action: "like",
+        }),
       });
 
-      if (!response.ok) throw new Error('Failed to toggle reaction');
+      if (!response.ok) throw new Error("Failed to toggle reaction");
 
-      setReactions(prev => ({
+      setReactions((prev) => ({
         ...prev,
-        [photoId]: !prev[photoId]
+        [photoId]: !prev[photoId],
       }));
 
-      setPhotos(prev =>
-        prev.map(photo => {
+      setPhotos((prev) =>
+        prev.map((photo) => {
           if (photo.id === photoId) {
-            const newCount = (reactions[photoId] ? -1 : 1);
+            const newCount = reactions[photoId] ? -1 : 1;
             return {
               ...photo,
-              reactions_count: (photo.reactions_count || 0) + newCount
+              reactions_count: (photo.reactions_count || 0) + newCount,
             };
           }
           return photo;
-        })
+        }),
       );
     } catch (error) {
-      console.error('[v0] Error toggling reaction:', error);
+      console.error("[v0] Error toggling reaction:", error);
     }
   };
 
-  const handleCommentAdd = async (photoId: string, name: string, text: string) => {
+  const handleCommentAdd = async (
+    photoId: string,
+    name: string,
+    text: string,
+  ) => {
     try {
-      const response = await fetch('/api/comments', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/comments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           photoId,
           guestName: name,
           guestIdentifier,
-          text
-        })
+          text,
+        }),
       });
 
-      if (!response.ok) throw new Error('Failed to add comment');
+      if (!response.ok) throw new Error("Failed to add comment");
 
       const data = await response.json();
 
-      setComments(prev => ({
+      setComments((prev) => ({
         ...prev,
-        [photoId]: [...(prev[photoId] || []), data.comment]
+        [photoId]: [...(prev[photoId] || []), data.comment],
       }));
 
-      setPhotos(prev =>
-        prev.map(photo => {
+      setPhotos((prev) =>
+        prev.map((photo) => {
           if (photo.id === photoId) {
             return {
               ...photo,
-              comments_count: (photo.comments_count || 0) + 1
+              comments_count: (photo.comments_count || 0) + 1,
             };
           }
           return photo;
-        })
+        }),
       );
     } catch (error) {
-      console.error('[v0] Error adding comment:', error);
+      console.error("[v0] Error adding comment:", error);
     }
   };
 
   const handlePhotoDelete = (photoId: string) => {
-    setPhotos(prev => prev.filter(photo => photo.id !== photoId));
-    setComments(prev => {
+    setPhotos((prev) => prev.filter((photo) => photo.id !== photoId));
+    setComments((prev) => {
       const updated = { ...prev };
       delete updated[photoId];
       return updated;
@@ -140,11 +147,11 @@ export default function Home() {
     // Refresh photos after upload
     const fetchPhotos = async () => {
       try {
-        const response = await fetch('/api/photos');
+        const response = await fetch("/api/photos");
         const data = await response.json();
         setPhotos(data.photos || []);
       } catch (error) {
-        console.error('[v0] Error refreshing photos:', error);
+        console.error("[v0] Error refreshing photos:", error);
       }
     };
 
@@ -159,7 +166,10 @@ export default function Home() {
   if (!guestName) {
     return (
       <main className="min-h-screen bg-background">
-        <HeroSection coupleName="Sarah & Michael" weddingDate="April 19, 2024" />
+        <HeroSection
+          coupleName="Emanuele & Thivya"
+          weddingDate="April 24, 2026"
+        />
         <NameEntryModal onNameSubmit={handleNameSubmit} />
       </main>
     );
@@ -168,7 +178,10 @@ export default function Home() {
   // Show gallery with floating upload button once name is entered
   return (
     <main className="min-h-screen bg-background">
-      <HeroSection coupleName="Sarah & Michael" weddingDate="April 19, 2024" />
+      <HeroSection
+        coupleName="Emanuele & Thivya"
+        weddingDate="April 24, 2026"
+      />
 
       {/* Gallery Section */}
       <GalleryView
@@ -184,7 +197,10 @@ export default function Home() {
       />
 
       {/* Floating Upload Button */}
-      <FloatingUploadButton onClick={() => setShowUploadModal(true)} disabled={false} />
+      <FloatingUploadButton
+        onClick={() => setShowUploadModal(true)}
+        disabled={false}
+      />
 
       {/* Upload Modal */}
       <UploadModal

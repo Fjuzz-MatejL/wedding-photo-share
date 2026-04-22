@@ -5,6 +5,7 @@ Your elegant, mobile-first wedding photo sharing app is complete and ready to us
 ## ✨ What's Been Built
 
 A beautiful web application where wedding guests can:
+
 - Upload multiple photos with preview
 - See a responsive gallery of all photos
 - React with heart ❤️ buttons
@@ -47,19 +48,18 @@ Open it to see your beautiful wedding gallery!
 Edit `/app/page.tsx` line ~90 to change couple names and date:
 
 ```tsx
-<HeroSection 
-  coupleName="Sarah & Michael"
-  weddingDate="April 19, 2024"
-/>
+<HeroSection coupleName="Emanuele & Thivya" weddingDate="April 24, 2026" />
 ```
 
 ## 📂 What's Included
 
 ### Pages
+
 - **`/`** - Upload page (hero + file upload flow)
 - **`/gallery`** - Gallery view (all photos with reactions/comments)
 
 ### Smart Features
+
 - ✅ Auto-create storage bucket on first upload
 - ✅ Session-based guest tracking (no authentication)
 - ✅ Progress bar during uploads
@@ -69,6 +69,7 @@ Edit `/app/page.tsx` line ~90 to change couple names and date:
 - ✅ Error handling and recovery
 
 ### Key Components
+
 ```
 HeroSection       → Welcome header with couple info
 UploadZone        → Large tap-friendly upload button
@@ -80,6 +81,7 @@ GalleryView       → Responsive grid layout
 ```
 
 ### API Routes
+
 - `POST /api/photos/upload` - Upload files to Supabase
 - `GET /api/photos` - Fetch all photos with counts
 - `POST /api/reactions` - Toggle heart reactions
@@ -89,6 +91,7 @@ GalleryView       → Responsive grid layout
 ## 📱 User Experience Flow
 
 **For Guests Uploading:**
+
 1. Land on beautiful hero section
 2. Tap "Upload Photos" button
 3. Select multiple photos from device
@@ -99,6 +102,7 @@ GalleryView       → Responsive grid layout
 8. Navigate to gallery
 
 **For Guests Viewing:**
+
 1. Browse all uploaded photos
 2. Tap heart to react to photos
 3. Read and write comments
@@ -117,6 +121,7 @@ GalleryView       → Responsive grid layout
 ## 🗄️ Database Structure
 
 Simple, effective schema:
+
 - **photos** - Stores image metadata and URLs
 - **reactions** - Tracks which guests liked which photos
 - **comments** - Stores guest comments with optional names
@@ -142,12 +147,14 @@ No authentication needed - guests can freely participate!
 ## 💡 Customization Options
 
 ### Easy Changes
+
 - Couple names and wedding date
 - Primary color
 - Hero subtitle text
 - Font selections
 
 ### More Advanced
+
 - Add new photo metadata fields
 - Modify comment styling
 - Change reaction emojis (future)
@@ -157,12 +164,14 @@ No authentication needed - guests can freely participate!
 ## 🌐 Deployment Options
 
 ### Quick Deploy to Vercel
+
 1. Push to GitHub
 2. Connect repo to Vercel
 3. Click Deploy
 4. Done! (env vars auto-configured)
 
 ### Self-Hosted
+
 - Works on any Node.js host
 - Requires environment variables from Supabase
 - Next.js `npm run build && npm start`
@@ -189,6 +198,7 @@ No authentication needed - guests can freely participate!
 ## 📊 What Guests See
 
 ### Upload Page
+
 - Elegant "Share the Love" header
 - Their wedding couple's names and date
 - Simple "Upload Photos" call-to-action
@@ -197,6 +207,7 @@ No authentication needed - guests can freely participate!
 - Celebratory success message
 
 ### Gallery Page
+
 - Responsive grid of all photos
 - Heart reaction counts
 - Comment counts
@@ -227,7 +238,7 @@ No authentication needed - guests can freely participate!
    - Try the gallery
    - Test reactions and comments
 
-3. **Customize** 
+3. **Customize**
    - Change couple names and date
    - Adjust colors if desired
    - Update hero text
@@ -256,6 +267,7 @@ No authentication needed - guests can freely participate!
 ## 📞 Support
 
 Everything is documented:
+
 - **Technical questions?** → IMPLEMENTATION.md
 - **Setup help?** → QUICKSTART.md or SETUP.md
 - **Guest instructions?** → GUEST_GUIDE.md
@@ -270,12 +282,14 @@ Your wedding photo gallery is complete and ready for your special day. Your gues
 ---
 
 ### Quick Links
+
 - Development: http://localhost:3000
 - Upload Page: http://localhost:3000
 - Gallery: http://localhost:3000/gallery
-- API: http://localhost:3000/api/*
+- API: http://localhost:3000/api/\*
 
 ### File Locations
+
 - Components: `components/`
 - Pages: `app/`
 - API Routes: `app/api/`
