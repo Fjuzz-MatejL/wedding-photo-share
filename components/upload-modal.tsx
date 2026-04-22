@@ -1,11 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X, Upload } from 'lucide-react';
 import { UploadZone } from './upload-zone';
-import { ImagePreview } from './image-preview';
 import { ProgressBar } from './progress-bar';
 import { useTranslation } from '@/hooks/useTranslation';
+import { usePhotoUpload } from '@/lib/upload-client';
 
 interface UploadModalProps {
   isOpen: boolean;
@@ -23,64 +23,80 @@ export function UploadModal({
   onUploadSuccess
 }: UploadModalProps) {
   const { t } = useTranslation();
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [isUploading, setIsUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
+  const { uploadFiles, files, isUploading, error, reset } = usePhotoUpload();
+  const [savedCount, setSavedCount] = useState(0);
+  const [savedKeys, setSavedKeys] = useState<Set<string>>(new Set());
 
-  const handleFilesSelected = (files: File[]) => {
-    setSelectedFiles([...selectedFiles, ...files]);
-  };
-
-  const handleRemoveFile = (index: number) => {
-    setSelectedFiles(selectedFiles.filter((_, i) => i !== index));
-  };
-
-  const handleUpload = async () => {
-    if (selectedFiles.length === 0) return;
-
-    setIsUploading(true);
-    setUploadProgress(0);
-
-    try {
-      const formData = new FormData();
-
-      selectedFiles.forEach((file, index) => {
-        formData.append('files', file);
-        setTimeout(() => {
-          setUploadProgress(((index + 1) / selectedFiles.length) * 90);
-        }, index * 500);
-      });
-
-      formData.append('guestName', guestName);
-      formData.append('guestIdentifier', guestIdentifier);
-
-      const response = await fetch('/api/photos/upload', {
-        method: 'POST',
-        body: formData
-      });
-
-      if (!response.ok) {
-        throw new Error('Upload failed');
+  useEffect(() => {
+    const saveToDatabase = async () => {
+      const successfulFiles = files.filter(f => f.status === 'success');
+      
+      for (const file of successfulFiles) {
+        const fileKey = file.key || file.name;
+        
+        // Skip if already saved
+        if (savedKeys.has(fileKey)) {
+          continue;
+        }
+        
+        setSavedKeys(prev => new Set(prev).add(fileKey));
+        
+        try {
+          console.log('[pushduck] Saving file:', file);
+          
+          const response = await fetch('/api/photos/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              key: fileKey,
+              fileName: file.name,
+              guestName,
+              guestIdentifier,
+            }),
+          });
+          
+          if (response.ok) {
+            setSavedCount(prev => prev + 1);
+          }
+        } catch (err) {
+          console.error('[pushduck] Failed to save photo to database:', err);
+        }
       }
+    };
 
-      const data = await response.json();
+    if (files.length > 0 && files.every(f => f.status === 'success')) {
+      saveToDatabase();
+    }
+  }, [files, guestName, guestIdentifier]);
 
-      setUploadProgress(100);
-      onUploadSuccess(data.count);
-
+  useEffect(() => {
+    if (savedCount > 0 && savedCount === files.filter(f => f.status === 'success').length) {
+      onUploadSuccess(savedCount);
       setTimeout(() => {
-        setSelectedFiles([]);
-        setUploadProgress(0);
+        reset();
+        setSavedCount(0);
+        setSavedKeys(new Set());
         onClose();
       }, 1000);
-    } catch (error) {
-      console.error('[v0] Upload error:', error);
+    }
+  }, [savedCount, files, onUploadSuccess, reset, onClose]);
+
+  useEffect(() => {
+    if (error) {
+      console.error('[pushduck] Upload error:', error);
       alert(t("uploadFailed"));
-      setUploadProgress(0);
-    } finally {
-      setIsUploading(false);
+    }
+  }, [error, t]);
+
+  const handleFilesSelected = (newFiles: File[]) => {
+    if (newFiles.length > 0 && !isUploading) {
+      uploadFiles(newFiles, { guestName, guestIdentifier });
     }
   };
+
+  const uploadProgress = files.length > 0
+    ? (files.filter(f => f.status === 'success').length / files.length) * 100
+    : 0;
 
   if (!isOpen) return null;
 
@@ -103,22 +119,15 @@ export function UploadModal({
         <div className="p-6 space-y-6">
           <UploadZone onFilesSelected={handleFilesSelected} disabled={isUploading} />
 
-          {selectedFiles.length > 0 && (
-            <>
-              <ImagePreview files={selectedFiles} onRemove={handleRemoveFile} />
-
-              <button
-                onClick={handleUpload}
-                disabled={isUploading || selectedFiles.length === 0}
-                className="w-full py-3 bg-primary text-primary-foreground font-semibold rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
-              >
-                <Upload className="w-5 h-5" />
-                {isUploading ? t("uploading") : t("uploadNPhotos", { count: selectedFiles.length })}
-              </button>
-            </>
+          {isUploading && (
+            <ProgressBar progress={uploadProgress} isVisible={true} />
           )}
 
-          <ProgressBar progress={uploadProgress} isVisible={isUploading} />
+          {savedCount > 0 && (
+            <p className="text-center text-green-600">
+              Upload complete!
+            </p>
+          )}
         </div>
       </div>
     </div>
