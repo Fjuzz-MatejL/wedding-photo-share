@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { Heart, MessageCircle, Download, Trash2 } from 'lucide-react';
+import { Heart, MessageCircle, Download, Trash2, Clock } from 'lucide-react';
 import type { Photo, Comment } from '@/lib/supabase';
+import { formatDistanceToNow } from 'date-fns';
 
 interface PhotoCardProps {
   photo: Photo & { reactions_count?: number; comments_count?: number };
@@ -163,12 +164,19 @@ export function PhotoCard({
           </div>
         </div>
 
-        {/* Guest info */}
-        {photo.guest_name && (
-          <p className="text-xs text-muted-foreground">
-            Shared by {photo.guest_name}
-          </p>
-        )}
+        {/* Guest info and timestamp */}
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          {photo.guest_name && (
+            <span>Shared by {photo.guest_name}</span>
+          )}
+          {photo.guest_name && photo.created_at && <span>•</span>}
+          {photo.created_at && (
+            <span className="flex items-center gap-1">
+              <Clock className="w-3 h-3" />
+              {formatDistanceToNow(new Date(photo.created_at), { addSuffix: true })}
+            </span>
+          )}
+        </div>
 
         {/* Comments Section */}
         {showComments && (

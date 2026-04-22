@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { ChevronLeft, ChevronRight, X, Heart, MessageCircle, Download, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X, Heart, MessageCircle, Download, Trash2, Clock } from 'lucide-react';
 import type { Photo, Comment } from '@/lib/supabase';
+import { formatDistanceToNow } from 'date-fns';
 
 interface PhotoCarouselProps {
   photos: Photo[];
@@ -177,9 +178,16 @@ export function PhotoCarousel({
 
           {/* Guest info and action buttons */}
           <div className="w-full max-w-4xl mt-4 flex items-center justify-between">
-            <div>
+            <div className="flex items-center gap-2 text-sm text-white/80">
               {currentPhoto.guest_name && (
-                <p className="text-sm text-white/80">Shared by {currentPhoto.guest_name}</p>
+                <span>Shared by {currentPhoto.guest_name}</span>
+              )}
+              {currentPhoto.guest_name && currentPhoto.created_at && <span>•</span>}
+              {currentPhoto.created_at && (
+                <span className="flex items-center gap-1">
+                  <Clock className="w-3 h-3" />
+                  {formatDistanceToNow(new Date(currentPhoto.created_at), { addSuffix: true })}
+                </span>
               )}
             </div>
 
