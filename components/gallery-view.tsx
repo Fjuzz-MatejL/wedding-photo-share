@@ -5,6 +5,7 @@ import { Download } from 'lucide-react';
 import { PhotoCard } from './photo-card';
 import { PhotoCarousel } from './photo-carousel';
 import type { Photo, Comment } from '@/lib/supabase';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface GalleryViewProps {
   photos: Photo[];
@@ -29,6 +30,7 @@ export function GalleryView({
   guestName = '',
   isLoading = false
 }: GalleryViewProps) {
+  const { t } = useTranslation();
   const [filterMode, setFilterMode] = useState<'all' | 'my-uploads'>('all');
   const [carouselOpen, setCarouselOpen] = useState(false);
   const [carouselIndex, setCarouselIndex] = useState(0);
@@ -94,7 +96,7 @@ export function GalleryView({
     return (
       <div className="flex flex-col items-center justify-center py-12 px-4">
         <p className="text-lg text-muted-foreground text-center">
-          No photos yet. Be the first to share!
+          {t("noPhotosYet")}
         </p>
       </div>
     );
@@ -105,7 +107,7 @@ export function GalleryView({
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <h2 className="text-2xl sm:text-3xl font-serif font-light text-foreground">
-            Wedding Gallery
+            {t("weddingGallery")}
           </h2>
 
           {/* Filter tabs */}
@@ -118,7 +120,7 @@ export function GalleryView({
                   : 'bg-muted text-foreground hover:bg-muted/80'
               }`}
             >
-              All Photos ({photos.length})
+              {t("allPhotos")} ({photos.length})
             </button>
             <button
               onClick={() => setFilterMode('my-uploads')}
@@ -128,7 +130,7 @@ export function GalleryView({
                   : 'bg-muted text-foreground hover:bg-muted/80'
               }`}
             >
-              My Uploads (
+              {t("myUploads")} (
               {photos.filter(p => p.guest_name === guestName || (p.guest_name === null && p.guest_identifier === guestIdentifier)).length}
               )
             </button>
@@ -138,7 +140,7 @@ export function GalleryView({
         {displayPhotos.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 px-4">
             <p className="text-lg text-muted-foreground text-center">
-              You haven't uploaded any photos yet.
+              {t("youHaventUploaded")}
             </p>
           </div>
         ) : (
@@ -147,21 +149,21 @@ export function GalleryView({
             {selectedPhotos.size > 0 && (
               <div className="mb-6 flex items-center justify-between bg-primary/10 p-4 rounded-lg border border-primary/20">
                 <p className="text-sm font-medium text-foreground">
-                  {selectedPhotos.size} photo{selectedPhotos.size !== 1 ? 's' : ''} selected
+                  {selectedPhotos.size} {selectedPhotos.size === 1 ? t("photoSelected") : t("photosSelected")}
                 </p>
                 <div className="flex gap-2">
                   <button
                     onClick={() => setSelectedPhotos(new Set())}
                     className="px-3 py-1 text-sm bg-muted text-foreground rounded hover:bg-muted/80 transition-colors"
                   >
-                    Clear
+                    {t("clear")}
                   </button>
                   <button
                     onClick={downloadSelectedPhotos}
                     className="px-3 py-1 text-sm bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors flex items-center gap-2"
                   >
                     <Download className="w-4 h-4" />
-                    Download All
+                    {t("downloadAll")}
                   </button>
                 </div>
               </div>

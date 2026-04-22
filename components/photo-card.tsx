@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Heart, MessageCircle, Download, Trash2, Clock } from 'lucide-react';
 import type { Photo, Comment } from '@/lib/supabase';
 import { formatDistanceToNow } from 'date-fns';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface PhotoCardProps {
   photo: Photo & { reactions_count?: number; comments_count?: number };
@@ -30,6 +31,7 @@ export function PhotoCard({
   guestName: parentGuestName = '',
   isOwnPhoto = false
 }: PhotoCardProps) {
+  const { t } = useTranslation();
   const [showComments, setShowComments] = useState(false);
   const [commentText, setCommentText] = useState('');
   const [commentName, setCommentName] = useState('');
@@ -97,7 +99,7 @@ export function PhotoCard({
       onPhotoDelete?.(photo.id);
     } catch (error) {
       console.error('[v0] Delete error:', error);
-      alert('Failed to delete photo. You can only delete your own photos.');
+      alert(t("youCanOnlyDeleteYourOwn"));
     } finally {
       setIsDeleting(false);
     }
@@ -167,7 +169,7 @@ export function PhotoCard({
         {/* Guest info and timestamp */}
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           {photo.guest_name && (
-            <span>Shared by {photo.guest_name}</span>
+            <span>{t("sharedBy")} {photo.guest_name}</span>
           )}
           {photo.guest_name && photo.created_at && <span>•</span>}
           {photo.created_at && (
@@ -201,14 +203,14 @@ export function PhotoCard({
             <form onSubmit={handleAddComment} className="space-y-2">
               <input
                 type="text"
-                placeholder="Your name (optional)"
+                placeholder={t("yourName") + " (optional)"}
                 value={commentName}
                 onChange={(e) => setCommentName(e.target.value)}
                 className="w-full px-3 py-2 text-sm bg-muted border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
               />
               <textarea
                 ref={textareaRef}
-                placeholder="Add a comment..."
+                placeholder={t("addComment")}
                 value={commentText}
                 onChange={(e) => setCommentText(e.target.value)}
                 className="w-full px-3 py-2 text-sm bg-muted border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary resize-none"
@@ -219,7 +221,7 @@ export function PhotoCard({
                 disabled={!commentText.trim()}
                 className="w-full px-3 py-2 text-sm bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
-                Post Comment
+                {t("postComment")}
               </button>
             </form>
           </div>

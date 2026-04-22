@@ -2,6 +2,7 @@
 
 import { useRef, ChangeEvent } from 'react';
 import { Upload } from 'lucide-react';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface UploadZoneProps {
   onFilesSelected: (files: File[]) => void;
@@ -9,6 +10,7 @@ interface UploadZoneProps {
 }
 
 export function UploadZone({ onFilesSelected, disabled = false }: UploadZoneProps) {
+  const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -30,9 +32,9 @@ export function UploadZone({ onFilesSelected, disabled = false }: UploadZoneProp
         >
           <Upload className="w-10 h-10 sm:w-12 sm:h-12 text-muted-foreground" />
           <div className="text-center">
-            <p className="font-semibold text-lg text-foreground">Upload Photos</p>
+            <p className="font-semibold text-lg text-foreground">{t("uploadPhotos")}</p>
             <p className="text-sm text-muted-foreground mt-1">
-              Tap to select photos from your device
+              {t("dragAndDrop")}
             </p>
           </div>
         </button>

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, X, Heart, MessageCircle, Download, Trash2, Clock } from 'lucide-react';
 import type { Photo, Comment } from '@/lib/supabase';
 import { formatDistanceToNow } from 'date-fns';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface PhotoCarouselProps {
   photos: Photo[];
@@ -30,6 +31,7 @@ export function PhotoCarousel({
   onCommentAdd,
   onPhotoDelete
 }: PhotoCarouselProps) {
+  const { t } = useTranslation();
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [commentText, setCommentText] = useState('');
   const [commentName, setCommentName] = useState('');
@@ -97,7 +99,7 @@ export function PhotoCarousel({
   };
 
   const handleDelete = async () => {
-    if (!currentPhoto || !window.confirm('Are you sure you want to delete this photo?')) {
+    if (!currentPhoto || !window.confirm(t("confirmDelete"))) {
       return;
     }
 
@@ -180,7 +182,7 @@ export function PhotoCarousel({
           <div className="w-full max-w-4xl mt-4 flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm text-white/80">
               {currentPhoto.guest_name && (
-                <span>Shared by {currentPhoto.guest_name}</span>
+                <span>{t("sharedBy")} {currentPhoto.guest_name}</span>
               )}
               {currentPhoto.guest_name && currentPhoto.created_at && <span>•</span>}
               {currentPhoto.created_at && (
@@ -232,14 +234,14 @@ export function PhotoCarousel({
           <div className="p-4 border-b border-white/10">
             <div className="flex items-center gap-2 text-white">
               <MessageCircle className="w-5 h-5" />
-              <h3 className="font-medium">{photoComments.length} Comments</h3>
+              <h3 className="font-medium">{photoComments.length} {t("comments")}</h3>
             </div>
           </div>
 
           {/* Comments list */}
           <div className="flex-1 overflow-y-auto p-4 space-y-3">
             {photoComments.length === 0 ? (
-              <p className="text-white/50 text-sm text-center py-4">No comments yet</p>
+              <p className="text-white/50 text-sm text-center py-4">{t("noCommentsYet")}</p>
             ) : (
               photoComments.map(comment => (
                 <div key={comment.id} className="bg-white/5 rounded p-3">
@@ -259,13 +261,13 @@ export function PhotoCarousel({
           <form onSubmit={handleAddComment} className="p-4 border-t border-white/10 space-y-2">
             <input
               type="text"
-              placeholder="Your name"
+              placeholder={t("yourName")}
               value={commentName}
               onChange={(e) => setCommentName(e.target.value)}
               className="w-full px-3 py-2 text-sm bg-white/10 border border-white/20 rounded text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-primary"
             />
             <textarea
-              placeholder="Add a comment..."
+              placeholder={t("addComment")}
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
               className="w-full px-3 py-2 text-sm bg-white/10 border border-white/20 rounded text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-primary resize-none"
@@ -276,7 +278,7 @@ export function PhotoCarousel({
               disabled={!commentText.trim()}
               className="w-full px-3 py-2 text-sm bg-primary text-primary-foreground font-medium rounded hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              Post
+              {t("postComment")}
             </button>
           </form>
         </div>
