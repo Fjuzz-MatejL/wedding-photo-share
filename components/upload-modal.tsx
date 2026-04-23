@@ -94,8 +94,9 @@ export function UploadModal({
     }
   };
 
+  // Calculate progress from pushduck files (includes uploading progress)
   const uploadProgress = files.length > 0
-    ? (files.filter(f => f.status === 'success').length / files.length) * 100
+    ? files.reduce((sum, f) => sum + (f.status === 'success' ? 100 : f.progress || 0), 0) / files.length
     : 0;
 
   if (!isOpen) return null;
@@ -119,7 +120,7 @@ export function UploadModal({
         <div className="p-6 space-y-6">
           <UploadZone onFilesSelected={handleFilesSelected} disabled={isUploading} />
 
-          {isUploading && (
+          {(isUploading || files.length > 0) && (
             <ProgressBar progress={uploadProgress} isVisible={true} />
           )}
 

@@ -77,13 +77,20 @@ export function PhotoCard({
   };
 
   const handleDelete = async () => {
-    if (!window.confirm('Are you sure you want to delete this photo?')) {
+    if (!window.confirm(t("confirmDelete"))) {
       return;
     }
 
     setIsDeleting(true);
     try {
-      const response = await fetch('/api/photos/delete', {
+      // Check for admin mode from URL params
+      const isAdmin = typeof window !== 'undefined' 
+        ? new URLSearchParams(window.location.search).get('admin') === 'true'
+        : false;
+      
+      const url = isAdmin ? '/api/photos/delete?admin=true' : '/api/photos/delete';
+      
+      const response = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -95,7 +102,7 @@ export function PhotoCard({
 
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to delete');
+        throw new Error(error.error || t("deleteFailed"));
       }
 
       onPhotoDelete?.(photo.id);

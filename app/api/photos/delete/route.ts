@@ -21,6 +21,10 @@ const BUCKET_NAME = "wedding-ettv";
 export async function POST(request: NextRequest) {
   try {
     const { photoId, guestIdentifier, guestName } = await request.json();
+    
+    // Check for special admin parameter in URL
+    const url = new URL(request.url);
+    const isAdmin = url.searchParams.get('admin') === 'true';
 
     if (!photoId || !guestName) {
       return NextResponse.json(
@@ -40,8 +44,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Photo not found" }, { status: 404 });
     }
 
-    // Verify ownership - only allow deletion if the guest name matches
-    if (photo.guest_name !== guestName) {
+    // Verify ownership - only allow deletion if the guest name matches OR if admin
+    if (!isAdmin && photo.guest_name !== guestName) {
       return NextResponse.json(
         { error: "You can only delete your own photos" },
         { status: 403 },

@@ -30,7 +30,8 @@ export function PhotoCarousel({
   onClose,
   onReactionToggle,
   onCommentAdd,
-  onPhotoDelete
+  onPhotoDelete,
+  allowSwipe = true
 }: PhotoCarouselProps) {
   const { t } = useTranslation();
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
@@ -38,8 +39,33 @@ export function PhotoCarousel({
   const [commentName, setCommentName] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchEnd, setTouchEnd] = useState<number | null>(null);
   const commentsEndRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Touch swipe handlers
+  const minSwipeDistance = 50;
+  const onTouchStart = (e: React.TouchEvent) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+  const onTouchMove = (e: React.TouchEvent) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+  };
+  const onTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+    const distance = touchStart - touchEnd;
+    if (Math.abs(distance) > minSwipeDistance) {
+      if (distance > 0) {
+        handleNext();
+      } else {
+        handlePrevious();
+      }
+    }
+    setTouchStart(null);
+    setTouchEnd(null);
+  };
 
   const currentPhoto = photos[currentIndex];
   const currentMediaType = currentPhoto ? getMediaType(currentPhoto.url) : 'image';
@@ -136,7 +162,12 @@ export function PhotoCarousel({
   if (!currentPhoto) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/95 z-50 flex items-center justify-center">
+    <div 
+      className="fixed inset-0 bg-black/95 z-50 flex items-center justify-center"
+      onTouchStart={allowSwipe ? onTouchStart : undefined}
+      onTouchMove={allowSwipe ? onTouchMove : undefined}
+      onTouchEnd={allowSwipe ? onTouchEnd : undefined}
+    >
       {/* Close button */}
       <button
         onClick={onClose}
