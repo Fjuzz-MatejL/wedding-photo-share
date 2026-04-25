@@ -301,9 +301,7 @@ export function PhotoCarousel({
 
           {/* Comments list */}
           <div className="flex-1 overflow-y-auto p-4 space-y-3">
-            {photoComments.length === 0 ? (
-              <p className="text-white/50 text-sm text-center py-4">{t("noCommentsYet")}</p>
-            ) : (
+            {photoComments.length > 0 && (
               photoComments.map(comment => (
                 <div key={comment.id} className="bg-white/5 rounded p-3">
                   <p className="text-xs font-medium text-white">
