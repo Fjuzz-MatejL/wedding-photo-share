@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { X, Upload } from 'lucide-react';
 import { UploadZone } from './upload-zone';
 import { ProgressBar } from './progress-bar';
@@ -25,21 +25,26 @@ export function UploadModal({
   const { t } = useTranslation();
   const { uploadFiles, files, isUploading, error, reset } = usePhotoUpload();
   const [savedCount, setSavedCount] = useState(0);
-  const [savedKeys, setSavedKeys] = useState<Set<string>>(new Set());
+  const savedKeysRef = useRef<Set<string>>(new Set());
+  const isSavingRef = useRef(false);
 
   useEffect(() => {
     const saveToDatabase = async () => {
+      if (isSavingRef.current) return;
+      
       const successfulFiles = files.filter(f => f.status === 'success');
+      if (successfulFiles.length === 0) return;
+      
+      isSavingRef.current = true;
       
       for (const file of successfulFiles) {
         const fileKey = file.key || file.name;
         
-        // Skip if already saved
-        if (savedKeys.has(fileKey)) {
+        if (savedKeysRef.current.has(fileKey)) {
           continue;
         }
         
-        setSavedKeys(prev => new Set(prev).add(fileKey));
+        savedKeysRef.current.add(fileKey);
         
         try {
           console.log('[pushduck] Saving file:', file);
@@ -62,6 +67,8 @@ export function UploadModal({
           console.error('[pushduck] Failed to save photo to database:', err);
         }
       }
+      
+      isSavingRef.current = false;
     };
 
     if (files.length > 0 && files.every(f => f.status === 'success')) {
@@ -75,7 +82,8 @@ export function UploadModal({
       setTimeout(() => {
         reset();
         setSavedCount(0);
-        setSavedKeys(new Set());
+        savedKeysRef.current.clear();
+        saveCompleteRef.current = true;
         onClose();
       }, 1000);
     }
