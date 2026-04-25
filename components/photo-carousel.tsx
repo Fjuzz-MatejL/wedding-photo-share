@@ -109,10 +109,13 @@ export function PhotoCarousel({
     }
   };
 
-  const handleDownload = async () => {
+const handleDownload = async () => {
     if (!currentPhoto) return;
+    
     try {
-      const response = await fetch(currentPhoto.url);
+      const response = await fetch(`/api/photos/download?id=${currentPhoto.id}`);
+      if (!response.ok) throw new Error('Download failed');
+      
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');

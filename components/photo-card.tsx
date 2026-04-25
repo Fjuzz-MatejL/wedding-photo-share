@@ -60,7 +60,9 @@ export function PhotoCard({
 
   const handleDownload = async () => {
     try {
-      const response = await fetch(photo.url);
+      const response = await fetch(`/api/photos/download?id=${photo.id}`);
+      if (!response.ok) throw new Error('Download failed');
+      
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
