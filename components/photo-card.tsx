@@ -11,11 +11,12 @@ import { VideoThumbnail } from './video-thumbnail';
 interface PhotoCardProps {
   photo: Photo & { reactions_count?: number; comments_count?: number };
   reactions: { [key: string]: boolean };
-  comments: Comment[];
+  comments: Comment[] | undefined;
   onReactionToggle: (photoId: string) => void;
   onCommentAdd: (photoId: string, name: string, text: string) => void;
   onPhotoDelete?: (photoId: string) => void;
   onPhotoClick?: (photo: Photo) => void;
+  onFetchComments?: (photoId: string) => void;
   guestIdentifier: string;
   guestName?: string;
   isOwnPhoto?: boolean;
@@ -29,6 +30,7 @@ export function PhotoCard({
   onCommentAdd,
   onPhotoDelete,
   onPhotoClick,
+  onFetchComments,
   guestIdentifier,
   guestName: parentGuestName = '',
   isOwnPhoto = false
@@ -43,6 +45,12 @@ export function PhotoCard({
   useEffect(() => {
     if (showComments && textareaRef.current) {
       textareaRef.current.focus();
+    }
+  }, [showComments]);
+
+  useEffect(() => {
+    if (showComments && !comments) {
+      onFetchComments?.(photo.id);
     }
   }, [showComments]);
 
@@ -164,7 +172,7 @@ export function PhotoCard({
               className="flex items-center gap-2 px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted transition-colors"
             >
               <MessageCircle className="w-5 h-5" />
-              <span className="text-sm font-medium">{comments.length}</span>
+              <span className="text-sm font-medium">{comments?.length ?? photo.comments_count ?? 0}</span>
             </button>
           </div>
 
@@ -208,7 +216,9 @@ export function PhotoCard({
         {showComments && (
           <div className="space-y-3 pt-2 border-t border-border">
             {/* Comment List */}
-            {comments.length > 0 && (
+            {!comments ? (
+              <div className="text-xs text-muted-foreground text-center py-2">Loading comments...</div>
+            ) : comments.length > 0 && (
               <div className="space-y-2 max-h-48 overflow-y-auto">
                 {comments.map(comment => (
                   <div key={comment.id} className="bg-muted/50 rounded p-2">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { HeroSection } from "@/components/hero-section";
 import { NameEntryModal } from "@/components/name-entry-modal";
 import { GalleryView } from "@/components/gallery-view";
@@ -28,6 +28,20 @@ export default function Home() {
   const [isLoadingGallery, setIsLoadingGallery] = useState(true);
   const [showUploadModal, setShowUploadModal] = useState(false);
 
+  const fetchedCommentsRef = useRef<Set<string>>(new Set());
+
+  const fetchCommentsForPhoto = async (photoId: string) => {
+    if (fetchedCommentsRef.current.has(photoId)) return;
+    fetchedCommentsRef.current.add(photoId);
+    try {
+      const response = await fetch(`/api/comments?photoId=${photoId}`);
+      const data = await response.json();
+      setComments((prev) => ({ ...prev, [photoId]: data.comments || [] }));
+    } catch (error) {
+      console.error("[v0] Error fetching comments:", error);
+    }
+  };
+
   // Fetch photos on mount
   useEffect(() => {
     const fetchPhotos = async () => {
@@ -35,17 +49,6 @@ export default function Home() {
         const response = await fetch("/api/photos");
         const data = await response.json();
         setPhotos(data.photos || []);
-
-        // Fetch comments for each photo
-        const allComments: { [key: string]: Comment[] } = {};
-        for (const photo of data.photos || []) {
-          const commentsResponse = await fetch(
-            `/api/comments?photoId=${photo.id}`,
-          );
-          const commentsData = await commentsResponse.json();
-          allComments[photo.id] = commentsData.comments || [];
-        }
-        setComments(allComments);
       } catch (error) {
         console.error("[v0] Error fetching photos:", error);
       } finally {
@@ -141,6 +144,7 @@ export default function Home() {
       delete updated[photoId];
       return updated;
     });
+    fetchedCommentsRef.current.delete(photoId);
   };
 
   const handleUploadSuccess = (count: number) => {
@@ -191,6 +195,7 @@ export default function Home() {
         onReactionToggle={handleReactionToggle}
         onCommentAdd={handleCommentAdd}
         onPhotoDelete={handlePhotoDelete}
+        onFetchComments={fetchCommentsForPhoto}
         guestIdentifier={guestIdentifier}
         guestName={guestName}
         isLoading={isLoadingGallery}

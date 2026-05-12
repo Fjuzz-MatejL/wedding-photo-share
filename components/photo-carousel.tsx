@@ -18,6 +18,7 @@ interface PhotoCarouselProps {
   onReactionToggle: (photoId: string) => void;
   onCommentAdd: (photoId: string, name: string, text: string) => void;
   onPhotoDelete?: (photoId: string) => void;
+  onFetchComments: (photoId: string) => void;
 }
 
 export function PhotoCarousel({
@@ -31,6 +32,7 @@ export function PhotoCarousel({
   onReactionToggle,
   onCommentAdd,
   onPhotoDelete,
+  onFetchComments,
   allowSwipe = true
 }: PhotoCarouselProps) {
   const { t } = useTranslation();
@@ -69,7 +71,8 @@ export function PhotoCarousel({
 
   const currentPhoto = photos[currentIndex];
   const currentMediaType = currentPhoto ? getMediaType(currentPhoto.url) : 'image';
-  const photoComments = comments[currentPhoto?.id] || [];
+  const photoComments = comments[currentPhoto?.id];
+  const commentsLoaded = photoComments !== undefined;
   const hasReacted = reactions[currentPhoto?.id] || false;
   const reactionCount = currentPhoto?.reactions_count || 0;
   const isOwnPhoto = currentPhoto?.guest_name === guestName || 
@@ -85,6 +88,13 @@ export function PhotoCarousel({
 
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
+  }, [currentIndex]);
+
+  // Lazy-fetch comments when current photo changes
+  useEffect(() => {
+    if (currentPhoto && !comments[currentPhoto.id]) {
+      onFetchComments(currentPhoto.id);
+    }
   }, [currentIndex]);
 
   // Auto-scroll comments to bottom
@@ -298,13 +308,15 @@ const handleDownload = async () => {
           <div className="p-4 border-b border-white/10">
             <div className="flex items-center gap-2 text-white">
               <MessageCircle className="w-5 h-5" />
-              <h3 className="font-medium">{photoComments.length} {t("comments")}</h3>
+              <h3 className="font-medium">{commentsLoaded ? photoComments.length : "..."} {t("comments")}</h3>
             </div>
           </div>
 
           {/* Comments list */}
           <div className="flex-1 overflow-y-auto p-4 space-y-3">
-            {photoComments.length > 0 && (
+            {!commentsLoaded ? (
+              <div className="text-center text-white/50 text-sm py-8">Loading comments...</div>
+            ) : photoComments.length > 0 ? (
               photoComments.map(comment => (
                 <div key={comment.id} className="bg-white/5 rounded p-3">
                   <p className="text-xs font-medium text-white">
@@ -315,6 +327,8 @@ const handleDownload = async () => {
                   </p>
                 </div>
               ))
+            ) : (
+              <div className="text-center text-white/50 text-sm py-8">No comments yet</div>
             )}
             <div ref={commentsEndRef} />
           </div>

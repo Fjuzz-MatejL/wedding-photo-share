@@ -14,6 +14,7 @@ interface GalleryViewProps {
   onReactionToggle: (photoId: string) => void;
   onCommentAdd: (photoId: string, name: string, text: string) => void;
   onPhotoDelete?: (photoId: string) => void;
+  onFetchComments: (photoId: string) => void;
   guestIdentifier: string;
   guestName?: string;
   isLoading?: boolean;
@@ -26,6 +27,7 @@ export function GalleryView({
   onReactionToggle,
   onCommentAdd,
   onPhotoDelete,
+  onFetchComments,
   guestIdentifier,
   guestName = '',
   isLoading = false
@@ -193,11 +195,12 @@ export function GalleryView({
                   <PhotoCard
                     photo={photo}
                     reactions={reactions}
-                    comments={comments[photo.id] || []}
+                    comments={comments[photo.id]}
                     onReactionToggle={onReactionToggle}
                     onCommentAdd={onCommentAdd}
                     onPhotoDelete={onPhotoDelete}
                     onPhotoClick={handlePhotoClick}
+                    onFetchComments={onFetchComments}
                     guestIdentifier={guestIdentifier}
                     guestName={guestName}
                     isOwnPhoto={photo.guest_name === guestName || (photo.guest_name === null && photo.guest_identifier === guestIdentifier)}
@@ -219,6 +222,7 @@ export function GalleryView({
                 onReactionToggle={onReactionToggle}
                 onCommentAdd={onCommentAdd}
                 onPhotoDelete={onPhotoDelete}
+                onFetchComments={onFetchComments}
               />
             )}
           </>
