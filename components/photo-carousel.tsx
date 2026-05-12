@@ -113,7 +113,7 @@ const handleDownload = async () => {
     if (!currentPhoto) return;
     
     try {
-      const response = await fetch(`/api/photos/download?id=${currentPhoto.id}`);
+      const response = await fetch(currentPhoto.url);
       if (!response.ok) throw new Error('Download failed');
       
       const blob = await response.blob();
