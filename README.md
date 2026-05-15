@@ -2,9 +2,13 @@
 
 A beautiful, mobile-first web application for wedding guests to upload and share photos. Built with Next.js, Supabase, and Tailwind CSS.
 
+![guest login](guest%20login.png)
+![home page](home%20page.png)
+
 ## ✨ Features
 
 ### Upload Experience
+
 - **Hero Section**: Elegant welcome with couple's names and wedding date
 - **Upload Zone**: Large, mobile-friendly upload button optimized for thumb access
 - **Image Preview**: Grid showing selected images before uploading
@@ -12,6 +16,7 @@ A beautiful, mobile-first web application for wedding guests to upload and share
 - **Success State**: Celebratory thank you message after upload completes
 
 ### Gallery Experience
+
 - **Responsive Gallery**: Beautiful masonry-style grid layout
 - **Heart Reactions**: Simple one-click hearts to react to photos
 - **Comments**: Guests can post comments on photos with optional names
@@ -58,9 +63,9 @@ Open [http://localhost:3000](http://localhost:3000) to see your app!
 Edit the hero section in `/app/page.tsx`:
 
 ```tsx
-<HeroSection 
-  coupleName="Your Names"        // Change this
-  weddingDate="Your Date"         // And this
+<HeroSection
+  coupleName="Your Names" // Change this
+  weddingDate="Your Date" // And this
 />
 ```
 
@@ -97,11 +102,13 @@ lib/
 ## 🗄️ Database Schema
 
 ### Tables
+
 - **photos**: Stores photo metadata (URL, guest name, timestamps)
 - **reactions**: Stores heart reactions (unique per photo per guest)
 - **comments**: Stores guest comments on photos
 
 ### Access
+
 - No authentication required for guests
 - Session-based reaction tracking (prevents duplicate reactions)
 - RLS (Row Level Security) enabled for all tables with public access policies
@@ -109,6 +116,7 @@ lib/
 ## 🎯 Mobile Optimization
 
 The app is optimized for mobile with:
+
 - **Large Touch Targets**: All buttons are 44px+ for easy tapping
 - **Bottom Action Buttons**: Upload button positioned for thumb reach
 - **Full-Screen Gallery**: Photos scale responsively
@@ -127,11 +135,12 @@ The app is optimized for mobile with:
 ## 📝 Customization
 
 ### Change Colors
+
 Edit the design tokens in `/styles/globals.css`:
 
 ```css
 :root {
-  --primary: oklch(0.205 0 0);           /* Main color */
+  --primary: oklch(0.205 0 0); /* Main color */
   --primary-foreground: oklch(0.985 0 0);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -140,18 +149,20 @@ Edit the design tokens in `/styles/globals.css`:
 ```
 
 ### Change Fonts
+
 Update imports in `/app/layout.tsx`:
 
 ```tsx
-import { YourFont } from 'next/font/google';
+import { YourFont } from "next/font/google";
 
-const yourFont = YourFont({ 
+const yourFont = YourFont({
   subsets: ["latin"],
-  variable: '--font-serif' // or '--font-sans'
+  variable: "--font-serif", // or '--font-sans'
 });
 ```
 
 ### Add More Photo Fields
+
 Extend the `Photo` type in `/lib/supabase.ts` and update the database schema.
 
 ## 🚀 Deployment
@@ -167,16 +178,19 @@ Deploy to Vercel with one click:
 ## 🐛 Troubleshooting
 
 ### Photos not uploading
+
 - ✓ Verify `photos` bucket exists in Supabase Storage
 - ✓ Ensure bucket is set to **public** (not private)
 - ✓ Check browser console for errors (F12)
 
 ### Comments/reactions not working
+
 - ✓ Ensure database tables exist (should auto-create)
 - ✓ Check Supabase dashboard for RLS policies
 - ✓ Verify environment variables are set
 
 ### Images not showing
+
 - ✓ Confirm storage bucket is public
 - ✓ Check the signed URL generation in upload API
 - ✓ Clear browser cache if needed
