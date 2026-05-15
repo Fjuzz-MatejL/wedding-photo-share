@@ -171,8 +171,8 @@ export default function Home() {
     return (
       <main className="min-h-screen bg-background">
         <HeroSection
-          coupleName="Emanuele & Thivya"
-          weddingDate="April 24, 2026"
+          coupleName={process.env.NEXT_PUBLIC_COUPLE_NAMES}
+          weddingDate={process.env.NEXT_PUBLIC_WEDDING_DATE}
         />
         <NameEntryModal onNameSubmit={handleNameSubmit} />
       </main>
@@ -183,8 +183,8 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-background">
       <HeroSection
-        coupleName="Emanuele & Thivya"
-        weddingDate="April 24, 2026"
+        coupleName={process.env.NEXT_PUBLIC_COUPLE_NAMES}
+        weddingDate={process.env.NEXT_PUBLIC_WEDDING_DATE}
       />
 
       {/* Gallery Section */}

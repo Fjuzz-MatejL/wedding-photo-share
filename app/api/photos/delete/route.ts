@@ -16,7 +16,7 @@ const r2Client = new S3Client({
   },
 });
 
-const BUCKET_NAME = "wedding-ettv";
+const BUCKET_NAME = process.env.CLOUDFLARE_R2_UPLOAD_BUCKET!;
 
 export async function POST(request: NextRequest) {
   try {

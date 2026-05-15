@@ -38,6 +38,7 @@ export const translations = {
     
     // Download
     downloadAll: "Download All",
+    selectAll: "Select All",
     photoSelected: "photo selected",
     photosSelected: "photos selected",
     clear: "Clear",
@@ -94,6 +95,7 @@ export const translations = {
     
     // Download
     downloadAll: "Scarica Tutto",
+    selectAll: "Seleziona Tutto",
     photoSelected: "foto selezionata",
     photosSelected: "foto selezionate",
     clear: "Cancella",

@@ -5,7 +5,7 @@ const { s3 } = createUploadConfig()
     accessKeyId: process.env.CLOUDFLARE_R2_ACCESS_KEY_ID!,
     secretAccessKey: process.env.CLOUDFLARE_R2_SECRET_ACCESS_KEY!,
     accountId: process.env.CLOUDFLARE_R2_ACCOUNT_ID!,
-    bucket: "wedding-ettv",
+    bucket: process.env.CLOUDFLARE_R2_UPLOAD_BUCKET!,
   })
   .paths({
     prefix: "uploads",

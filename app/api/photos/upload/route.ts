@@ -16,7 +16,7 @@ const r2Client = new S3Client({
   },
 });
 
-const BUCKET_NAME = "wedding-ettv";
+const BUCKET_NAME = process.env.CLOUDFLARE_R2_UPLOAD_BUCKET!;
 
 export async function POST(request: NextRequest) {
   try {
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
         }),
       );
 
-      const publicUrl = `https://pub-f4a2a3d3561c40a5b6b70f1e3ebb2a64.r2.dev/${key}`;
+      const publicUrl = `${process.env.NEXT_PUBLIC_R2_PUBLIC_URL_BASE}/${key}`;
 
       const { data: photoData, error: dbError } = await supabase
         .from("photos")

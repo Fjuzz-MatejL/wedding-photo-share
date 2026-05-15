@@ -16,7 +16,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Share the Love - Emanuele & Thivya",
+  title: `Share the Love - ${process.env.NEXT_PUBLIC_COUPLE_NAMES}`,
   description: "Share photos from the wedding celebration",
   icons: {
     icon: [

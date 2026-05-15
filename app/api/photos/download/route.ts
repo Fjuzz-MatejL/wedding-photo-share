@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
     });
 
     const command = new GetObjectCommand({
-      Bucket: 'nextwed',
+      Bucket: process.env.CLOUDFLARE_R2_DOWNLOAD_BUCKET!,
       Key: photo.storage_path,
     });
 

@@ -155,6 +155,12 @@ export function GalleryView({
                 </p>
                 <div className="flex gap-2">
                   <button
+                    onClick={() => setSelectedPhotos(new Set(displayPhotos.map(p => p.id)))}
+                    className="px-3 py-1 text-sm bg-muted text-foreground rounded hover:bg-muted/80 transition-colors"
+                  >
+                    {t("selectAll")}
+                  </button>
+                  <button
                     onClick={() => setSelectedPhotos(new Set())}
                     className="px-3 py-1 text-sm bg-muted text-foreground rounded hover:bg-muted/80 transition-colors"
                   >

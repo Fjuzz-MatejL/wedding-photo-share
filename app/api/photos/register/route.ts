@@ -9,7 +9,7 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
 // Generate the correct R2 public URL format
 function getPublicUrl(storagePath: string): string {
-  return `https://pub-f4a2a3d3561c40a5b6b70f1e3ebb2a64.r2.dev/${storagePath}`;
+  return `${process.env.NEXT_PUBLIC_R2_PUBLIC_URL_BASE}/${storagePath}`;
 }
 
 export async function POST(request: NextRequest) {

@@ -8,8 +8,8 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({
-  coupleName = "Emanuele & Thivya",
-  weddingDate = "April 24, 2026",
+  coupleName,
+  weddingDate,
 }: HeroSectionProps) {
   const { t } = useTranslation();
 
