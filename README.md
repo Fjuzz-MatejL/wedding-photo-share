@@ -224,4 +224,4 @@ Built with love for weddings everywhere! ❤️
 
 ---
 
-**Need help?** Check the SETUP.md file for detailed configuration instructions.
+**Need help?** Check the configuration instructions in this README.
