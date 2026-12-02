@@ -2,17 +2,21 @@
 
 import { useState, useEffect } from "react";
 
-type Language = "en" | "it";
+type Language = "en" | "it" | "sk";
 
 export function useLanguage() {
-  const [language, setLanguage] = useState<Language>("en");
+  const [language, setLanguage] = useState<Language>("sk");
 
   useEffect(() => {
     const browserLang = navigator.language.toLowerCase();
-    if (browserLang.startsWith("it")) {
+    if (browserLang.startsWith("sk") || browserLang.startsWith("cs")) {
+      setLanguage("sk");
+    } else if (browserLang.startsWith("it")) {
       setLanguage("it");
-    } else {
+    } else if (browserLang.startsWith("en")) {
       setLanguage("en");
+    } else {
+      setLanguage("sk");
     }
   }, []);
 
