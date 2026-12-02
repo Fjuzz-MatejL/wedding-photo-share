@@ -113,6 +113,63 @@ export const translations = {
     deleteFailed: "Eliminazione fallita",
     downloadFailed: "Download fallito",
   },
+  sk: {
+    // Hero
+    shareTheLove: "Zdieľajte lásku",
+    captureAndShare: "Zachyťte a zdieľajte svoje najobľúbenejšie momenty z nášho výnimočného dňa. Nahrajte svoje fotky a oslavujte s nami.",
+    
+    // Name entry
+    enterYourName: "Zadajte svoje meno",
+    yourNamePlaceholder: "Vaše meno",
+    continue: "Pokračovať",
+    
+    // Gallery
+    weddingGallery: "Svadobná galéria",
+    allPhotos: "Všetky fotky",
+    myUploads: "Moje fotky",
+    noPhotosYet: "Zatiaľ tu nie sú žiadne fotky. Buďte prví, kto ich pridá!",
+    youHaventUploaded: "Zatiaľ ste nenahrali žiadne fotky.",
+    
+    // Upload
+    uploadPhotos: "Nahrať fotky",
+    selectPhotos: "Vybrať fotky",
+    dragAndDrop: "Pretiahnite fotky sem alebo kliknite pre výber",
+    takePhoto: "Odfotiť / Nahrať video",
+    uploading: "Nahrávam...",
+    upload: "Nahrať",
+    uploadNPhotos: "Nahrať {{count}} fotku",
+    uploadNPhotos_plural: "Nahrať {{count}} fotiek",
+    
+    // Photo card
+    sharedBy: "Zdieľal/a",
+    
+    // Carousel
+    comments: "Komentáre",
+    noCommentsYet: "Zatiaľ žiadne komentáre",
+    postComment: "Odoslať",
+    yourName: "Vaše meno",
+    addComment: "Pridať komentár...",
+    
+    // Download
+    downloadAll: "Stiahnuť všetko",
+    selectAll: "Vybrať všetko",
+    photoSelected: "vybratá fotka",
+    photosSelected: "vybratých fotiek",
+    clear: "Zrušiť výber",
+    
+    // Delete
+    deletePhoto: "Vymazať fotku",
+    confirmDelete: "Naozaj chcete vymazať túto fotku?",
+    youCanOnlyDeleteYourOwn: "Vymazať môžete iba svoje vlastné fotky.",
+    
+    // Reactions
+    like: "Páči sa mi",
+    
+    // Errors
+    uploadFailed: "Nepodarilo sa nahrať fotky. Skúste to prosím znova.",
+    deleteFailed: "Nepodarilo sa vymazať fotku",
+    downloadFailed: "Nepodarilo sa stiahnuť fotku",
+  },
 };
 
 export type Language = keyof typeof translations;
