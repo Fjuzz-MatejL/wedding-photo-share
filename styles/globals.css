@@ -4,25 +4,25 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #FAF8F5;
-  --foreground: #2A2E2B;
+  --background: #FCFBF9;
+  --foreground: #26231F;
   --card: #FFFFFF;
-  --card-foreground: #2A2E2B;
+  --card-foreground: #26231F;
   --popover: #FFFFFF;
-  --popover-foreground: #2A2E2B;
-  --primary: #3D5245;
-  --primary-foreground: #FAF8F5;
-  --secondary: #EFECE6;
-  --secondary-foreground: #2A2E2B;
-  --muted: #F2EFE9;
-  --muted-foreground: #6B706C;
-  --accent: #E6EBE4;
-  --accent-foreground: #2A2E2B;
+  --popover-foreground: #26231F;
+  --primary: #B08D57;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F5F0E6;
+  --secondary-foreground: #26231F;
+  --muted: #F7F4ED;
+  --muted-foreground: #787166;
+  --accent: #F3ECE0;
+  --accent-foreground: #26231F;
   --destructive: #B84A4A;
   --destructive-foreground: #FFFFFF;
-  --border: #E5E0D8;
-  --input: #E5E0D8;
-  --ring: #3D5245;
+  --border: #E8DFCE;
+  --input: #E8DFCE;
+  --ring: #B08D57;
   --radius: 0.75rem;
 }
 
