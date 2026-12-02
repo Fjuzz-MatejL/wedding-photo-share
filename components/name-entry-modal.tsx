@@ -20,16 +20,40 @@ export function NameEntryModal({ onNameSubmit }: NameEntryModalProps) {
     }
   };
 
+  const titleText =
+    language === "sk" ? "Vitajte" : language === "it" ? "Benvenuto" : "Welcome";
+
+  const subtitleText =
+    language === "sk"
+      ? "Ako sa voláte?"
+      : language === "it"
+        ? "Come ti chiami?"
+        : "What's your name?";
+
+  const submittingText =
+    language === "sk"
+      ? "Pokračujem..."
+      : language === "it"
+        ? "Continua..."
+        : "Continuing...";
+
+  const noteText =
+    language === "sk"
+      ? "Vaše meno bude priradené k fotkám, ktoré nahráte."
+      : language === "it"
+        ? "Il tuo nome sarà associato alle foto che carichi."
+        : "Your name will be associated with photos you upload.";
+
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-background rounded-2xl shadow-2xl max-w-md w-full">
         <div className="p-8 space-y-8">
           <div className="text-center space-y-3">
             <h2 className="font-serif text-4xl font-light text-foreground">
-              {language === "it" ? "Benvenuto" : "Welcome"}
+              {titleText}
             </h2>
             <p className="text-muted-foreground">
-              {language === "it" ? "Come ti chiami?" : "What's your name?"}
+              {subtitleText}
             </p>
           </div>
 
@@ -48,14 +72,12 @@ export function NameEntryModal({ onNameSubmit }: NameEntryModalProps) {
               disabled={!name.trim() || isSubmitting}
               className="w-full py-3 bg-primary text-primary-foreground font-semibold rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              {isSubmitting ? (language === "it" ? "Continua..." : "Continuing...") : t("continue")}
+              {isSubmitting ? submittingText : t("continue")}
             </button>
           </form>
 
           <p className="text-xs text-muted-foreground text-center">
-            {language === "it" 
-              ? "Il tuo nome sarà associato alle foto che carichi."
-              : "Your name will be associated with photos you upload."}
+            {noteText}
           </p>
         </div>
       </div>
