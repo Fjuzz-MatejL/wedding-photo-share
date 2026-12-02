@@ -14,7 +14,7 @@
       "service": "wedding",
     },
   ],
-  "r2_buckets": [
+  "wedding-photos": [
     {
       "binding": "NEXT_INC_CACHE_R2_BUCKET",
       "bucket_name": "wedding-opennext-cache",
