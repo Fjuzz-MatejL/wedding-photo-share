@@ -115,7 +115,7 @@ export const translations = {
   },
   sk: {
     // Hero
-    shareTheLove: "Zdieľajte lásku",
+    shareTheLove: "Svadba očami našich hostí",
     captureAndShare: "Zachyťte a zdieľajte svoje najobľúbenejšie momenty z nášho výnimočného dňa. Nahrajte svoje fotky a oslavujte s nami.",
     
     // Name entry
